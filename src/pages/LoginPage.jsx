@@ -28,12 +28,11 @@ export default function LoginPage() {
     }
 
     try {
-      const iniciado = await login(correo, contrasena);
-      if (!iniciado) {
+      const usuario = await login(correo, contrasena);
+      if (!usuario) {
         setError("El correo o la contraseña no son correctos.");
         return;
       }
-      const usuario = JSON.parse(sessionStorage.getItem("skyrimSesion"));
       navigate(destinoPorRol(usuario.tipo), { replace: true });
     } catch (error) {
       setError(mensajeDeError(error));

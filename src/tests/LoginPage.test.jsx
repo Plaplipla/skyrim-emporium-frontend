@@ -48,9 +48,10 @@ describe('LoginPage', () => {
   });
 
   it('redirige al inicio administrador despues de iniciar sesion', async () => {
-    const login = vi.fn(() => true);
+    const login = vi.fn(() => ({
+      tipo: 'Administrador',
+    }));
     useAuth.mockReturnValue({ user: null, login });
-    sessionStorage.setItem('skyrimSesion', JSON.stringify({ tipo: 'Administrador' }));
 
     render(
       <MemoryRouter initialEntries={['/login']}>

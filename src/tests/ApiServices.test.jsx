@@ -39,12 +39,23 @@ describe('Servicios Axios', () => {
   it('envia las lineas del pedido sin precios calculados', async () => {
     mock.onPost('/pedidos').reply(200, { id: 44, unidades: 2, total: 200 });
 
-    const pedido = await enviarPedido([
-      { id: 'espada', qty: 2, gremio: 'herreria' },
-    ]);
+    const pedido = await enviarPedido(
+      [{ id: 'espada', qty: 2, gremio: 'herreria' }],
+      {
+        nombre: 'Valeria',
+        apellidos: 'Rodriguez',
+        correo: 'vale@example.cl',
+        calle: 'Calle 123',
+        region: 'Metropolitana de Santiago',
+        comuna: 'Santiago',
+      }
+    );
 
     expect(pedido).toEqual({ id: 44, unidades: 2, total: 200 });
     expect(mock.history.post[0].data).toContain('"productoId":"espada"');
+    expect(mock.history.post[0].data).toContain('"cantidad":2');
+    expect(mock.history.post[0].data).toContain('"cliente":"Valeria Rodriguez"');
+    expect(mock.history.post[0].data).not.toContain('"precio"');
   });
 
   it('convierte errores 409 y errores sin respuesta', () => {

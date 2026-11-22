@@ -8,9 +8,14 @@ export default function Navbar({ onOpenCart }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
-  function cerrarSesion() {
-    logout();
-    navigate("/", { replace: true });
+  async function cerrarSesion() {
+    try {
+      await logout();
+    } catch (error) {
+      console.error("No se pudo cerrar la sesión en el servidor.", error);
+    } finally {
+      navigate("/", { replace: true });
+    }
   }
 
   return (

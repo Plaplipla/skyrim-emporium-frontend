@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import {
-  inventario,
   obtenerStockCritico,
 } from "../../data/inventario.js";
 import { actualizarProducto, crearProducto, obtenerProducto } from "../../servicios/productos";
+import { listarCategorias } from "../../servicios/categorias";
 import { mensajeDeError } from "../../servicios/errores";
 
 const gremiosDisponibles = [
@@ -37,8 +37,20 @@ export default function NuevoProductoPage() {
   const gremioOriginal = searchParams.get("gremio") || undefined;
   const [form, setForm] = useState(() => crearFormulario(null));
   const [error, setError] = useState("");
-  const [categorias, setCategorias] = useState(inventario[form.gremio] || []);
+  const [categorias, setCategorias] = useState([]);
   const [guardando, setGuardando] = useState(false);
+
+  useEffect(() => {
+    let ignorar = false;
+    listarCategorias()
+      .then((datos) => {
+        if (!ignorar) setCategorias(datos.filter((categoria) => categoria.gremio === form.gremio));
+      })
+      .catch((errorCarga) => {
+        if (!ignorar) setError(mensajeDeError(errorCarga));
+      });
+    return () => { ignorar = true; };
+  }, [form.gremio]);
 
   useEffect(() => {
     if (!idEdicion) return;
@@ -47,7 +59,6 @@ export default function NuevoProductoPage() {
       .then((producto) => {
         if (!ignorar) {
           setForm(crearFormulario({ ...producto, gremio: producto.gremio || gremioOriginal }));
-          setCategorias(inventario[producto.gremio || gremioOriginal] || []);
         }
       })
       .catch((errorCarga) => {
@@ -59,7 +70,7 @@ export default function NuevoProductoPage() {
   function actualizarCampo(event) {
     const { name, value } = event.target;
     if (name === "gremio") {
-      setCategorias(inventario[value] || []);
+      setCategorias([]);
       setForm((actual) => ({ ...actual, gremio: value, categoria: "" }));
       return;
     }
@@ -91,19 +102,16 @@ export default function NuevoProductoPage() {
 
     const codigo = form.codigo.trim();
     const producto = {
+      id: idEdicion || `${form.gremio}::${codigo.toLowerCase().replace(/\s+/g, "-")}`,
       codigo,
       name: form.nombre.trim(),
-      nombre: form.nombre.trim(),
       description: form.descripcion.trim(),
-      descripcion: form.descripcion.trim(),
       price: Number(form.precio),
-      precio: Number(form.precio),
       stock: Number(form.stock),
       stockCritico: Number(form.stockCritico),
       gremio: form.gremio,
-      categoria: form.categoria,
+      categoriaSeccion: form.categoria,
       image: form.imagen.trim() || "assets/img/Iconos/Whiterun.png",
-      imagen: form.imagen.trim() || "assets/img/Iconos/Whiterun.png",
     };
 
     setGuardando(true);

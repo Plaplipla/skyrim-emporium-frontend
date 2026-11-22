@@ -3,6 +3,8 @@ export function imagenCatalogo(ruta) {
     if (/^(data:|https?:|blob:)/i.test(ruta)) return ruta;
     return `/${ruta}`
     .replace("assets/img/Alquimia/Ingredients/", "assets/img/Alquimia/Ingredientes/")
+    .replace("assets/img/Taberna/Ingredientes/", "assets/img/Alquimia/Ingredientes/")
+    .replace("assets/img/Bienes_generales/Rollo_papel.png", "assets/img/Magia/Varios/Rollo_papel.png")
     .replace("assets/img/Herreria/Armas/Arquería/", "assets/img/Herreria/Armas/Arqueria/")
     .replace("assets/img/Herreria/Armas/Flechas/", "assets/img/Herreria/Armas/Arqueria/Flechas/")
     .replace("assets/img/Herreria/Armadura/Pesada/Armadura_hombresra_hueso.png", "assets/img/Herreria/Armadura/Pesada/Armadura_hombreras_hueso.png")

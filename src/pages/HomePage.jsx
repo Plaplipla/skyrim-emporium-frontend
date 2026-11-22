@@ -17,7 +17,9 @@ export default function HomePage() {
       try {
         const productos = await listarProductos();
         if (!ignorar) {
-          setProductosDestacados(productos.filter((producto) => idsDestacados.includes(String(producto.id))));
+          setProductosDestacados(productos.filter((producto) =>
+            idsDestacados.includes(String(producto.id).split("::").pop())
+          ));
         }
       } catch (errorCarga) {
         if (!ignorar) setError(mensajeDeError(errorCarga));

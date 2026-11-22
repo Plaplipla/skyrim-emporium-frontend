@@ -1,22 +1,38 @@
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
-import { usuarios } from "../../data/datos-usuarios.js";
-import { formatoFecha, leerOrdenes } from "./ordenes.js";
+import { obtenerHistorial, obtenerUsuario } from "../../servicios/usuarios";
+import { mensajeDeError } from "../../servicios/errores";
+
+const formatoFecha = (fecha) => {
+  const valor = new Date(fecha);
+  return Number.isNaN(valor.getTime()) ? "Fecha no disponible" : valor.toLocaleString("es-CL");
+};
 
 export default function HistorialComprasAdminPage() {
   const { run } = useParams();
-  const usuario = usuarios.find((item) => item.run.toUpperCase() === run?.toUpperCase());
+  const [usuario, setUsuario] = useState(null);
+  const [ordenes, setOrdenes] = useState([]);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState("");
 
-  if (!usuario) {
-    return <section><h1 className="admin-page-title">Usuario no encontrado</h1><Link to="/admin/usuarios">Volver a usuarios</Link></section>;
+  useEffect(() => {
+    let ignorar = false;
+    Promise.all([obtenerUsuario(run), obtenerHistorial(run)])
+      .then(([datosUsuario, historial]) => {
+        if (!ignorar) {
+          setUsuario(datosUsuario);
+          setOrdenes(historial);
+        }
+      })
+      .catch((errorCarga) => { if (!ignorar) setError(mensajeDeError(errorCarga)); })
+      .finally(() => { if (!ignorar) setCargando(false); });
+    return () => { ignorar = true; };
+  }, [run]);
+
+  if (cargando) return <p className="admin-muted" role="status">Cargando historial...</p>;
+  if (error || !usuario) {
+    return <section><h1 className="admin-page-title">No se pudo cargar el historial</h1>{error && <p className="admin-form-error" role="alert">{error}</p>}<Link to="/admin/usuarios">Volver a usuarios</Link></section>;
   }
-
-  const ordenes = leerOrdenes()
-    .filter((orden) =>
-      orden.clienteRun === usuario.run ||
-      (!orden.clienteRun && orden.correo?.toLowerCase() === usuario.correo.toLowerCase())
-    )
-    .slice()
-    .reverse();
 
   return (
     <section>
@@ -31,7 +47,7 @@ export default function HistorialComprasAdminPage() {
             {ordenes.map((orden) => (
               <tr key={orden.id}>
                 <td>#{orden.id}</td><td>{formatoFecha(orden.fecha)}</td><td>{orden.estado || "Sin estado"}</td>
-                <td>{(orden.items || []).reduce((total, item) => total + Number(item.cantidad ?? item.qty ?? 0), 0)}</td>
+                <td>{(orden.items || []).reduce((total, item) => total + Number(item.cantidad ?? 0), 0)}</td>
                 <td>{Number(orden.total || 0).toLocaleString("es-CL")} Oro</td>
                 <td><Link to={`/admin/ordenes/${encodeURIComponent(orden.id)}`}>Mostrar boleta</Link></td>
               </tr>

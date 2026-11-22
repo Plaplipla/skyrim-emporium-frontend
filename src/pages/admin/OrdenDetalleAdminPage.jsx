@@ -1,14 +1,35 @@
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
-import { formatoFecha, leerOrdenes } from "./ordenes.js";
+import { obtenerOrden } from "../../servicios/ordenes";
+import { mensajeDeError } from "../../servicios/errores";
+
+const formatoFecha = (fecha) => {
+  const valor = new Date(fecha);
+  return Number.isNaN(valor.getTime()) ? "Fecha no disponible" : valor.toLocaleString("es-CL");
+};
 
 export default function OrdenDetalleAdminPage() {
   const { id } = useParams();
-  const orden = leerOrdenes().find((item) => String(item.id) === id);
+  const [orden, setOrden] = useState(null);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState("");
 
-  if (!orden) {
+  useEffect(() => {
+    let ignorar = false;
+    obtenerOrden(id)
+      .then((datos) => { if (!ignorar) setOrden(datos); })
+      .catch((errorCarga) => { if (!ignorar) setError(mensajeDeError(errorCarga)); })
+      .finally(() => { if (!ignorar) setCargando(false); });
+    return () => { ignorar = true; };
+  }, [id]);
+
+  if (cargando) return <p className="admin-muted" role="status">Cargando boleta...</p>;
+
+  if (error || !orden) {
     return (
       <section>
-        <h1 className="admin-page-title">Orden no encontrada</h1>
+        <h1 className="admin-page-title">{error ? "No se pudo cargar la orden" : "Orden no encontrada"}</h1>
+        {error && <p className="admin-form-error" role="alert">{error}</p>}
         <Link to="/admin/ordenes">Volver a órdenes</Link>
       </section>
     );

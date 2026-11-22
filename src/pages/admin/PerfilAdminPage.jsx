@@ -1,18 +1,20 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { useAuth } from "../../context/AuthContext.jsx";
-import { actualizarUsuario, usuarios } from "../../data/datos-usuarios.js";
+import { actualizarPerfil } from "../../servicios/usuarios";
+import { mensajeDeError } from "../../servicios/errores";
 
 export default function PerfilAdminPage() {
   const { user, actualizarSesion } = useAuth();
-  const cuenta = usuarios.find((item) => item.run === user?.run || item.correo === user?.correo);
-  const [nombre, setNombre] = useState(cuenta?.nombre || "");
-  const [apellidos, setApellidos] = useState(cuenta?.apellidos || "");
-  const [correo, setCorreo] = useState(cuenta?.correo || "");
+  const cuenta = user;
+  const [nombre, setNombre] = useState(user?.nombre || "");
+  const [apellidos, setApellidos] = useState(user?.apellidos || "");
+  const [correo, setCorreo] = useState(user?.correo || "");
   const [mensaje, setMensaje] = useState("");
   const [error, setError] = useState("");
+  const [guardando, setGuardando] = useState(false);
 
-  function guardar(event) {
+  async function guardar(event) {
     event.preventDefault();
     if (!cuenta || !nombre.trim() || !apellidos.trim() ||
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo.trim())) {
@@ -21,20 +23,23 @@ export default function PerfilAdminPage() {
       return;
     }
 
-    const usuarioActualizado = {
-      ...cuenta,
+    const perfil = {
       nombre: nombre.trim(),
       apellidos: apellidos.trim(),
       correo: correo.trim().toLowerCase(),
     };
-    if (!actualizarUsuario(usuarioActualizado)) {
-      setError("Ese correo ya pertenece a otra cuenta o no se pudo guardar el perfil.");
+    setGuardando(true);
+    try {
+      const usuarioActualizado = await actualizarPerfil(perfil);
+      actualizarSesion(usuarioActualizado);
+      setError("");
+      setMensaje("Perfil actualizado correctamente.");
+    } catch (errorGuardar) {
+      setError(mensajeDeError(errorGuardar));
       setMensaje("");
-      return;
+    } finally {
+      setGuardando(false);
     }
-    actualizarSesion(usuarioActualizado);
-    setError("");
-    setMensaje("Perfil actualizado correctamente.");
   }
 
   if (!cuenta) {
@@ -59,7 +64,9 @@ export default function PerfilAdminPage() {
           {mensaje && <p className="admin-form-success" role="status">{mensaje}</p>}
           <div className="admin-form-actions">
             <Link className="admin-button admin-button-danger" to="/admin/inicio">Cancelar</Link>
-            <button className="admin-button admin-button-primary" type="submit">Guardar cambios</button>
+            <button className="admin-button admin-button-primary" disabled={guardando} type="submit">
+              {guardando ? "Guardando..." : "Guardar cambios"}
+            </button>
           </div>
         </form>
       </div>

@@ -7,9 +7,14 @@ export default function AdminLayout() {
   const navigate = useNavigate();
   const esAdministrador = user?.tipo === "Administrador";
 
-  function cerrarSesion() {
-    navigate("/", { replace: true });
-    logout();
+  async function cerrarSesion() {
+    try {
+      await logout();
+    } catch (error) {
+      console.error("No se pudo cerrar la sesión en el servidor.", error);
+    } finally {
+      navigate("/", { replace: true });
+    }
   }
 
   return (

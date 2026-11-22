@@ -8,8 +8,9 @@ export const ofertas = {
 
 // calcular el precio final
 export const obtenerPrecioConDescuento = (producto) => {
-  if (ofertas[producto.id]) {
-    const descuento = ofertas[producto.id];
+  const idOferta = String(producto.id).split("::").pop();
+  if (ofertas[idOferta]) {
+    const descuento = ofertas[idOferta];
     return Math.round(producto.price * (1 - descuento / 100));
   }
   return producto.price;
@@ -17,5 +18,6 @@ export const obtenerPrecioConDescuento = (producto) => {
 
 // función x si un producto está en oferta
 export const esOferta = (producto) => {
-  return !!ofertas[producto.id];
+  const idOferta = String(producto.id).split("::").pop();
+  return !!ofertas[idOferta];
 };

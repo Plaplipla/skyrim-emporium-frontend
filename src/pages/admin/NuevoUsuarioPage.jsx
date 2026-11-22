@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
-import { actualizarUsuario, guardarUsuario, regionesChile, usuarios } from "../../data/datos-usuarios.js";
+import { regionesChile } from "../../data/datos-usuarios.js";
+import { actualizarUsuario, crearUsuario, obtenerUsuario } from "../../servicios/usuarios";
+import { mensajeDeError } from "../../servicios/errores";
 
 function validarRun(run) {
   const valor = run.toUpperCase();
@@ -15,10 +17,6 @@ function validarRun(run) {
   const digito = 11 - (suma % 11);
   const verificador = digito === 11 ? "0" : digito === 10 ? "K" : String(digito);
   return valor.at(-1) === verificador;
-}
-
-function obtenerUsuario(run) {
-  return usuarios.find((usuario) => usuario.run.toUpperCase() === run?.toUpperCase());
 }
 
 function crearFormulario(usuario) {
@@ -40,16 +38,33 @@ export default function NuevoUsuarioPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const runOriginal = searchParams.get("run");
-  const usuarioOriginal = obtenerUsuario(runOriginal);
-  const [form, setForm] = useState(() => crearFormulario(usuarioOriginal));
+  const [usuarioOriginal, setUsuarioOriginal] = useState(null);
+  const [form, setForm] = useState(() => crearFormulario(null));
   const [error, setError] = useState("");
+  const [guardando, setGuardando] = useState(false);
+  const [cargando, setCargando] = useState(Boolean(runOriginal));
+
+  useEffect(() => {
+    if (!runOriginal) return;
+    let ignorar = false;
+    obtenerUsuario(runOriginal)
+      .then((usuario) => {
+        if (!ignorar) {
+          setUsuarioOriginal(usuario);
+          setForm(crearFormulario(usuario));
+        }
+      })
+      .catch((errorCarga) => { if (!ignorar) setError(mensajeDeError(errorCarga)); })
+      .finally(() => { if (!ignorar) setCargando(false); });
+    return () => { ignorar = true; };
+  }, [runOriginal]);
 
   function actualizarCampo(event) {
     const { name, value } = event.target;
     setForm((actual) => ({ ...actual, [name]: value, ...(name === "region" ? { comuna: "" } : {}) }));
   }
 
-  function guardar(event) {
+  async function guardar(event) {
     event.preventDefault();
     const run = form.run.trim().toUpperCase();
     const correo = form.correo.trim().toLowerCase();
@@ -58,7 +73,8 @@ export default function NuevoUsuarioPage() {
       form.nombre.trim().length > 0 && form.nombre.trim().length <= 50 &&
       form.apellidos.trim().length > 0 && form.apellidos.trim().length <= 100 &&
       /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo) &&
-      form.contrasena.length >= 4 && form.contrasena.length <= 10 &&
+      (usuarioOriginal ? !form.contrasena || form.contrasena.length >= 4 : form.contrasena.length >= 4) &&
+      form.contrasena.length <= 72 &&
       Boolean(form.tipo) &&
       (usuarioOriginal && !usuarioOriginal.region && !usuarioOriginal.comuna && !usuarioOriginal.direccion
         ? true
@@ -70,6 +86,8 @@ export default function NuevoUsuarioPage() {
       return;
     }
 
+    if (cargando) return <p className="admin-muted" role="status">Cargando usuario...</p>;
+
     const usuario = {
       ...form,
       run: usuarioOriginal ? usuarioOriginal.run : run,
@@ -77,13 +95,19 @@ export default function NuevoUsuarioPage() {
       apellidos: form.apellidos.trim(),
       correo,
       direccion: form.direccion.trim(),
+      contrasena: form.contrasena || null,
     };
-    const guardado = usuarioOriginal ? actualizarUsuario(usuario) : guardarUsuario(usuario);
-    if (!guardado) {
-      setError("El RUN o el correo ya está registrado.");
-      return;
+    setGuardando(true);
+    setError("");
+    try {
+      if (usuarioOriginal) await actualizarUsuario(runOriginal, usuario);
+      else await crearUsuario(usuario);
+      navigate("/admin/usuarios", { replace: true });
+    } catch (errorGuardar) {
+      setError(mensajeDeError(errorGuardar));
+    } finally {
+      setGuardando(false);
     }
-    navigate("/admin/usuarios", { replace: true });
   }
 
   return (
@@ -112,7 +136,7 @@ export default function NuevoUsuarioPage() {
             </div>
             <div className="admin-field">
               <label htmlFor="user-password">Contraseña</label>
-              <input autoComplete="new-password" id="user-password" maxLength={10} minLength={4} name="contrasena" onChange={actualizarCampo} placeholder="Entre 4 y 10 caracteres" required type="password" value={form.contrasena} />
+              <input autoComplete="new-password" id="user-password" maxLength={72} minLength={4} name="contrasena" onChange={actualizarCampo} placeholder={usuarioOriginal ? "Dejar vacío para mantenerla" : "Mínimo 4 caracteres"} required={!usuarioOriginal} type="password" value={form.contrasena} />
             </div>
             <div className="admin-field">
               <label htmlFor="user-birth-date">Fecha de nacimiento</label>
@@ -146,7 +170,9 @@ export default function NuevoUsuarioPage() {
           {error && <p className="admin-form-error" role="alert">{error}</p>}
           <div className="admin-form-actions">
             <Link className="admin-button admin-button-danger" to="/admin/usuarios">Cancelar</Link>
-            <button className="admin-button admin-button-primary" type="submit">{usuarioOriginal ? "Actualizar usuario" : "Guardar usuario"}</button>
+            <button className="admin-button admin-button-primary" disabled={guardando} type="submit">
+              {guardando ? "Guardando..." : usuarioOriginal ? "Actualizar usuario" : "Guardar usuario"}
+            </button>
           </div>
         </form>
       </div>

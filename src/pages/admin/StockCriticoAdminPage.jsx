@@ -1,16 +1,30 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { obtenerTodosLosProductos } from "../../data/inventario.js";
+import { listarStockCritico } from "../../servicios/ordenes";
+import { normalizarProducto } from "../../servicios/productos";
+import { mensajeDeError } from "../../servicios/errores";
 
 export default function StockCriticoAdminPage() {
-  const productos = obtenerTodosLosProductos()
-    .filter((producto) => Number(producto.stock ?? 0) <= Number(producto.stockCritico ?? 0))
-    .sort((a, b) => Number(a.stock ?? 0) - Number(b.stock ?? 0));
+  const [productos, setProductos] = useState([]);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let ignorar = false;
+    listarStockCritico()
+      .then((datos) => { if (!ignorar) setProductos(datos.map(normalizarProducto)); })
+      .catch((errorCarga) => { if (!ignorar) setError(mensajeDeError(errorCarga)); })
+      .finally(() => { if (!ignorar) setCargando(false); });
+    return () => { ignorar = true; };
+  }, []);
 
   return (
     <section>
       <p className="admin-eyebrow">Inventario</p>
       <h1 className="admin-page-title">Listado de productos críticos</h1>
       <p className="admin-muted">Mínimo crítico: 1 unidad para stocks de 0 a 4, 3 unidades de 5 a 19 y 5 unidades desde 20. Se incluyen ejemplos para cada nivel.</p>
+      {cargando && <p className="admin-muted" role="status">Cargando inventario...</p>}
+      {error && <p className="admin-form-error" role="alert">{error}</p>}
       <div className="admin-table-wrap">
         <table className="admin-table">
           <thead><tr><th>Producto</th><th>Gremio</th><th>Categoría</th><th>Stock actual</th><th>Mínimo</th><th>Acción</th></tr></thead>

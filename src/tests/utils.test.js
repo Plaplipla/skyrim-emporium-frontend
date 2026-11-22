@@ -9,6 +9,19 @@ describe('Utilidades (imagenes y ofertas)', () => {
     expect(imagenCatalogo(rutaMal)).toBe(rutaEsperada);
   });
 
+  it('resuelve ingredientes de la taberna y el rollo de papel a archivos existentes', () => {
+    expect(imagenCatalogo('assets/img/Taberna/Ingredientes/Ajo.png'))
+      .toBe('/assets/img/Alquimia/Ingredientes/Ajo.png');
+    expect(imagenCatalogo('assets/img/Taberna/Ingredientes/Lavanda.png'))
+      .toBe('/assets/img/Alquimia/Ingredientes/Lavanda.png');
+    expect(imagenCatalogo('assets/img/Taberna/Ingredientes/Monton_sal.png'))
+      .toBe('/assets/img/Alquimia/Ingredientes/Monton_sal.png');
+    expect(imagenCatalogo('assets/img/Taberna/Ingredientes/Sales_fuego.png'))
+      .toBe('/assets/img/Alquimia/Ingredientes/Sales_fuego.png');
+    expect(imagenCatalogo('assets/img/Bienes_generales/Rollo_papel.png'))
+      .toBe('/assets/img/Magia/Varios/Rollo_papel.png');
+  });
+
   // 10. Prueba de tu función de ofertas
   it('debe aplicar el 20% de descuento a un producto en oferta', () => {
     const producto = { id: 'armadura-acero', price: 200 };

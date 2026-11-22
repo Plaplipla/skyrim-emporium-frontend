@@ -1,24 +1,26 @@
-import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
-import { usuarios } from "../../data/datos-usuarios.js";
-import { asegurarOrdenDemostracion } from "./ordenes.js";
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router";
+import { obtenerUsuario } from "../../servicios/usuarios";
+import { mensajeDeError } from "../../servicios/errores";
 
 export default function UsuarioDetalleAdminPage() {
   const { run } = useParams();
-  const usuario = usuarios.find((item) => item.run.toUpperCase() === run?.toUpperCase());
-  const navigate = useNavigate();
+  const [usuario, setUsuario] = useState(null);
+  const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
 
-  function abrirHistorial() {
-    if (usuario?.tipo === "Vendedor" && !asegurarOrdenDemostracion(usuario)) {
-      setError("No se pudo guardar la compra de ejemplo del vendedor.");
-      return;
-    }
-    navigate(`/admin/usuarios/${encodeURIComponent(usuario.run)}/historial`);
-  }
+  useEffect(() => {
+    let ignorar = false;
+    obtenerUsuario(run)
+      .then((datos) => { if (!ignorar) setUsuario(datos); })
+      .catch((errorCarga) => { if (!ignorar) setError(mensajeDeError(errorCarga)); })
+      .finally(() => { if (!ignorar) setCargando(false); });
+    return () => { ignorar = true; };
+  }, [run]);
 
-  if (!usuario) {
-    return <section><h1 className="admin-page-title">Usuario no encontrado</h1><Link to="/admin/usuarios">Volver a usuarios</Link></section>;
+  if (cargando) return <p className="admin-muted" role="status">Cargando usuario...</p>;
+  if (error || !usuario) {
+    return <section><h1 className="admin-page-title">{error ? "No se pudo cargar el usuario" : "Usuario no encontrado"}</h1>{error && <p className="admin-form-error" role="alert">{error}</p>}<Link to="/admin/usuarios">Volver a usuarios</Link></section>;
   }
 
   return (
@@ -35,9 +37,8 @@ export default function UsuarioDetalleAdminPage() {
       </div>
       <div className="admin-detail-actions">
         <Link className="admin-button admin-button-primary" to={`/admin/nuevo-usuario?run=${encodeURIComponent(usuario.run)}`}>Editar usuario</Link>
-        <button className="admin-button admin-button-secondary" onClick={abrirHistorial} type="button">Historial de compras</button>
+        <Link className="admin-button admin-button-secondary" to={`/admin/usuarios/${encodeURIComponent(usuario.run)}/historial`}>Historial de compras</Link>
       </div>
-      {error && <p className="admin-form-error" role="alert">{error}</p>}
     </section>
   );
 }

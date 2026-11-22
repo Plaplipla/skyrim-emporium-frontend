@@ -67,21 +67,25 @@ export default function CheckoutPage() {
 
     setProcesando(true);
     try {
-      const confirmado = await enviarPedido(cart);
+      const confirmado = await enviarPedido(cart, datos);
+      const imagenesPorId = new Map(cart.map((item) => [String(item.id), item.image]));
       const pedido = {
         numero: confirmado.id ?? confirmado.numero,
         cliente: datos,
-        items: cart,
-        total: confirmado.total ?? total(),
+        items: (confirmado.items ?? []).map((item) => ({
+          ...item,
+          name: item.nombre ?? item.name,
+          qty: item.cantidad ?? item.qty,
+          price: item.precio ?? item.price,
+          image: imagenesPorId.get(String(item.id)) ?? "",
+        })),
+        total: confirmado.total,
       };
       sessionStorage.setItem("skyrim_pedido", JSON.stringify(pedido));
       clear();
       navigate("/pago-exitoso");
     } catch (error) {
       setErrorServidor(mensajeDeError(error));
-      if (error.response?.status === 409) {
-        sessionStorage.setItem("skyrim_error_pago", mensajeDeError(error));
-      }
     } finally {
       setProcesando(false);
     }

@@ -15,7 +15,8 @@ export function normalizarProducto(producto) {
     stock: Number(producto.stock ?? 0),
     stockCritico: Number(producto.stockCritico ?? producto.stock_critico ?? 0),
     gremio: producto.gremio ?? producto.guild ?? "",
-    categoria: producto.categoria ?? producto.category ?? "",
+    categoriaSeccion: producto.categoriaSeccion ?? producto.categoria ?? producto.category ?? "",
+    categoria: producto.categoriaSeccion ?? producto.categoria ?? producto.category ?? "",
     image: producto.image ?? producto.imagen ?? "",
   };
 }

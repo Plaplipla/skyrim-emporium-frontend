@@ -4,9 +4,13 @@ import api from '../servicios/api';
 
 vi.mock('../servicios/api', () => ({
   default: {
+    get: vi.fn(),
     post: vi.fn(),
   },
+  establecerAccessToken: vi.fn(),
+  renovarAccessToken: vi.fn().mockRejectedValue({ response: { status: 401 } }),
 }));
+import { establecerAccessToken, renovarAccessToken } from '../servicios/api';
 
 describe('AuthContext', () => {
   beforeEach(() => {
@@ -18,10 +22,10 @@ describe('AuthContext', () => {
     sessionStorage.clear();
   });
 
-  it('inicia sesion con credenciales validas y persiste la sesion', async () => {
+  it('inicia sesion con el contrato real y mantiene el token en memoria', async () => {
     api.post.mockResolvedValue({
       data: {
-        token: 'jwt-de-prueba',
+        accessToken: 'jwt-de-prueba',
         usuario: {
           run: '12345678-9',
           nombre: 'Valeria',
@@ -34,12 +38,20 @@ describe('AuthContext', () => {
     const { result } = renderHook(() => useAuth(), { wrapper: AuthProvider });
 
     await act(async () => {
-      expect(await result.current.login('VALE.RODRIGUEZA@DUOC.CL', '1234567')).toBe(true);
+      expect(await result.current.login('VALE.RODRIGUEZA@DUOC.CL', '1234567')).toMatchObject({
+        tipo: 'Administrador',
+      });
     });
 
     expect(result.current.user?.tipo).toBe('Administrador');
-    expect(sessionStorage.getItem('skyrimToken')).toBe('jwt-de-prueba');
-    expect(JSON.parse(sessionStorage.getItem('skyrimSesion')).correo).toBe('vale.rodrigueza@duoc.cl');
+    expect(renovarAccessToken).toHaveBeenCalled();
+    expect(api.post).toHaveBeenCalledWith('/auth/login', {
+      correo: 'VALE.RODRIGUEZA@DUOC.CL',
+      contrasena: '1234567',
+    });
+    expect(establecerAccessToken).toHaveBeenCalledWith('jwt-de-prueba');
+    expect(sessionStorage.getItem('skyrimToken')).toBeNull();
+    expect(sessionStorage.getItem('skyrimSesion')).toBeNull();
   });
 
   it('rechaza credenciales incorrectas sin crear una sesion', async () => {
@@ -55,7 +67,7 @@ describe('AuthContext', () => {
     expect(result.current.user).toBeNull();
   });
 
-  it('actualiza y elimina la sesion del usuario', () => {
+  it('actualiza y elimina la sesion del usuario', async () => {
     const { result } = renderHook(() => useAuth(), { wrapper: AuthProvider });
 
     act(() => {
@@ -69,9 +81,11 @@ describe('AuthContext', () => {
     });
     expect(result.current.user.nombre).toBe('Valeria');
 
-    act(() => result.current.logout());
+    api.post.mockResolvedValue({});
+    await act(async () => result.current.logout());
 
     expect(result.current.user).toBeNull();
-    expect(sessionStorage.getItem('skyrimSesion')).toBeNull();
+    expect(api.post).toHaveBeenCalledWith('/auth/logout');
+    expect(establecerAccessToken).toHaveBeenCalledWith(null);
   });
 });

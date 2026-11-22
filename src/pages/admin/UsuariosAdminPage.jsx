@@ -1,25 +1,39 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { useAuth } from "../../context/AuthContext.jsx";
-import { eliminarUsuario, usuarios } from "../../data/datos-usuarios.js";
+import { eliminarUsuario, listarUsuarios } from "../../servicios/usuarios";
+import { mensajeDeError } from "../../servicios/errores";
 
 export default function UsuariosAdminPage() {
   const { user } = useAuth();
-  const [, setActualizacion] = useState(0);
+  const [actualizacion, setActualizacion] = useState(0);
+  const [usuarios, setUsuarios] = useState([]);
+  const [cargando, setCargando] = useState(true);
   const [mensaje, setMensaje] = useState("");
+  const [error, setError] = useState("");
 
-  function eliminar(usuario) {
+  useEffect(() => {
+    let ignorar = false;
+    listarUsuarios()
+      .then((datos) => { if (!ignorar) setUsuarios(datos); })
+      .catch((errorCarga) => { if (!ignorar) setError(mensajeDeError(errorCarga)); })
+      .finally(() => { if (!ignorar) setCargando(false); });
+    return () => { ignorar = true; };
+  }, [actualizacion]);
+
+  async function eliminar(usuario) {
     if (usuario.run === user?.run) {
       setMensaje("No puedes eliminar la cuenta con la que tienes la sesión iniciada.");
       return;
     }
     if (!window.confirm(`¿Eliminar la cuenta de ${usuario.nombre} ${usuario.apellidos}?`)) return;
-    if (!eliminarUsuario(usuario.run)) {
-      setMensaje("No se pudo eliminar la cuenta. Debe quedar al menos un administrador.");
-      return;
+    try {
+      await eliminarUsuario(usuario.run);
+      setActualizacion((actual) => actual + 1);
+      setMensaje("Usuario eliminado.");
+    } catch (errorEliminar) {
+      setError(mensajeDeError(errorEliminar));
     }
-    setActualizacion((actual) => actual + 1);
-    setMensaje("Usuario eliminado.");
   }
 
   return (
@@ -33,6 +47,8 @@ export default function UsuariosAdminPage() {
         <Link className="admin-button admin-button-primary" to="/admin/nuevo-usuario">Nuevo usuario</Link>
       </div>
       {mensaje && <p className="admin-form-success" role="status">{mensaje}</p>}
+      {error && <p className="admin-form-error" role="alert">{error}</p>}
+      {cargando && <p className="admin-muted" role="status">Cargando usuarios...</p>}
       <div className="admin-table-wrap">
         <table className="admin-table">
           <thead><tr><th>RUN</th><th>Nombre</th><th>Apellidos</th><th>Correo</th><th>Tipo</th><th>Acciones</th></tr></thead>

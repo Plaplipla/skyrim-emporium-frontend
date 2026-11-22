@@ -543,26 +543,26 @@ export const inventario = {
     {
       titulo: "Ingredientes de Cocina",
       items: [
-        { id: "ajo-cocina", name: "Ajo", price: 3, description: "Ajo para cocinar.", image: "assets/img/Taberna/Ingredientes/Ajo.png" },
-        { id: "lavanda-cocina", name: "Lavanda", price: 4, description: "Lavanda para cocinar.", image: "assets/img/Taberna/Ingredientes/Lavanda.png" },
-        { id: "monton-sal-cocina", name: "Montón Sal", price: 3, description: "Sal para cocinar.", image: "assets/img/Taberna/Ingredientes/Monton_sal.png" },
-        { id: "sales-fuego-cocina", name: "Sales Fuego", price: 12, description: "Sales de fuego (para cocinar).", image: "assets/img/Taberna/Ingredientes/Sales_fuego.png" }
+        { id: "ajo-cocina", name: "Ajo", price: 3, description: "Ajo para cocinar.", image: "assets/img/Alquimia/Ingredientes/Ajo.png" },
+        { id: "lavanda-cocina", name: "Lavanda", price: 4, description: "Lavanda para cocinar.", image: "assets/img/Alquimia/Ingredientes/Lavanda.png" },
+        { id: "monton-sal-cocina", name: "Montón Sal", price: 3, description: "Sal para cocinar.", image: "assets/img/Alquimia/Ingredientes/Monton_sal.png" },
+        { id: "sales-fuego-cocina", name: "Sales Fuego", price: 12, description: "Sales de fuego (para cocinar).", image: "assets/img/Alquimia/Ingredientes/Sales_fuego.png" }
       ]
     },
     {
       titulo: "Utensilios y Vajilla",
       items: [
-        { id: "bowl-1-comida", name: "Bowl", price: 3, description: "Cuenco.", image: "assets/img/Taberna/Comida/Bowl_1.png" },
-        { id: "caliz-comida", name: "Cáliz", price: 5, description: "Cáliz.", image: "assets/img/Taberna/Comida/Caliz.png" },
-        { id: "caliz-1-comida", name: "Cáliz 1", price: 5, description: "Cáliz.", image: "assets/img/Taberna/Comida/Caliz_1.png" },
-        { id: "caliz2-comida", name: "Cáliz 2", price: 6, description: "Cáliz.", image: "assets/img/Taberna/Comida/Caliz2.png" },
-        { id: "cuenco-madera-comida", name: "Cuenco Madera", price: 3, description: "Cuenco de madera.", image: "assets/img/Taberna/Comida/Cuenco_madera.png" },
-        { id: "pichel-comida", name: "Pichel", price: 4, description: "Pichel.", image: "assets/img/Taberna/Comida/Pichel.png" },
-        { id: "plato-comida", name: "Plato", price: 2, description: "Plato.", image: "assets/img/Taberna/Comida/Plato.png" },
-        { id: "plato2-comida", name: "Plato 2", price: 3, description: "Plato.", image: "assets/img/Taberna/Comida/Plato2.png" },
-        { id: "plato-madera-comida", name: "Plato Madera", price: 2, description: "Plato de madera.", image: "assets/img/Taberna/Comida/Plato_madera.png" },
-        { id: "taza-comida", name: "Taza", price: 3, description: "Taza.", image: "assets/img/Taberna/Comida/Taza.png" },
-        { id: "tenedor-comida", name: "Tenedor", price: 2, description: "Tenedor.", image: "assets/img/Taberna/Comida/Tenedor.png" }
+        { id: "bowl-1-comida", name: "Bowl", price: 3, description: "Cuenco.", image: "assets/img/Bienes_generales/Bowl_1.png" },
+        { id: "caliz-comida", name: "Cáliz", price: 5, description: "Cáliz.", image: "assets/img/Bienes_generales/Caliz.png" },
+        { id: "caliz-1-comida", name: "Cáliz 1", price: 5, description: "Cáliz.", image: "assets/img/Bienes_generales/Caliz_1.png" },
+        { id: "caliz2-comida", name: "Cáliz 2", price: 6, description: "Cáliz.", image: "assets/img/Bienes_generales/Caliz_2.png" },
+        { id: "cuenco-madera-comida", name: "Cuenco Madera", price: 3, description: "Cuenco de madera.", image: "assets/img/Bienes_generales/Cuenco_madera.png" },
+        { id: "pichel-comida", name: "Pichel", price: 4, description: "Pichel.", image: "assets/img/Bienes_generales/Pichel.png" },
+        { id: "plato-comida", name: "Plato", price: 2, description: "Plato.", image: "assets/img/Bienes_generales/Plato.png" },
+        { id: "plato2-comida", name: "Plato 2", price: 3, description: "Plato.", image: "assets/img/Bienes_generales/Plato_2.png" },
+        { id: "plato-madera-comida", name: "Plato Madera", price: 2, description: "Plato de madera.", image: "assets/img/Bienes_generales/Plato_madera.png" },
+        { id: "taza-comida", name: "Taza", price: 3, description: "Taza.", image: "assets/img/Bienes_generales/Taza.png" },
+        { id: "tenedor-comida", name: "Tenedor", price: 2, description: "Tenedor.", image: "assets/img/Bienes_generales/Tenedor.png" }
       ]
     }
   ],
@@ -694,7 +694,7 @@ export const inventario = {
         { id: "plato", name: "Plato", price: 2, description: "Plato.", image: "assets/img/Bienes_generales/Plato.png" },
         { id: "plato-2", name: "Plato 2", price: 3, description: "Plato.", image: "assets/img/Bienes_generales/Plato_2.png" },
         { id: "plato-madera", name: "Plato Madera", price: 2, description: "Plato de madera.", image: "assets/img/Bienes_generales/Plato_madera.png" },
-        { id: "rollo-papel", name: "Rollo Papel", price: 5, description: "Rollo de papel.", image: "assets/img/Bienes_generales/Rollo_papel.png" },
+        { id: "rollo-papel", name: "Rollo Papel", price: 5, description: "Rollo de papel.", image: "assets/img/Magia/Varios/Rollo_papel.png" },
         { id: "tambor", name: "Tambor", price: 15, description: "Tambor.", image: "assets/img/Bienes_generales/Tambor.png" },
         { id: "taz", name: "Taz", price: 3, description: "Tazón.", image: "assets/img/Bienes_generales/Taza.png" },
         { id: "tenedor", name: "Tenedor", price: 2, description: "Tenedor.", image: "assets/img/Bienes_generales/Tenedor.png" },

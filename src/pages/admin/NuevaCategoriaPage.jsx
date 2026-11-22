@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { guardarCategoriaAdmin } from "../../data/inventario.js";
+import { crearCategoria } from "../../servicios/categorias";
+import { mensajeDeError } from "../../servicios/errores";
 
 const gremios = [
   ["herreria", "Herrería"],
@@ -17,17 +18,18 @@ export default function NuevaCategoriaPage() {
   const [titulo, setTitulo] = useState("");
   const [error, setError] = useState("");
 
-  function guardar(event) {
+  async function guardar(event) {
     event.preventDefault();
     if (!gremio || !titulo.trim()) {
       setError("Selecciona un gremio e ingresa el nombre de la categoría.");
       return;
     }
-    if (!guardarCategoriaAdmin(gremio, titulo)) {
-      setError("Ya existe una categoría con ese nombre en el gremio seleccionado.");
-      return;
+    try {
+      await crearCategoria({ gremio, titulo: titulo.trim() });
+      navigate("/admin/categorias", { replace: true });
+    } catch (errorCrear) {
+      setError(mensajeDeError(errorCrear));
     }
-    navigate("/admin/categorias", { replace: true });
   }
 
   return (

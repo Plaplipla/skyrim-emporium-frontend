@@ -1,12 +1,28 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { actualizarCategoriaAdmin, eliminarCategoriaAdmin, obtenerCategoriasAdmin } from "../../data/inventario.js";
+import { actualizarCategoria, eliminarCategoria, listarCategorias } from "../../servicios/categorias";
+import { mensajeDeError } from "../../servicios/errores";
 
 export default function CategoriasAdminPage() {
-  const [categorias, setCategorias] = useState(obtenerCategoriasAdmin);
+  const [categorias, setCategorias] = useState([]);
+  const [cargando, setCargando] = useState(true);
   const [editando, setEditando] = useState(null);
   const [nombre, setNombre] = useState("");
   const [mensaje, setMensaje] = useState("");
+  const [error, setError] = useState("");
+
+  const cargar = async () => {
+    setCargando(true);
+    try {
+      setCategorias(await listarCategorias());
+    } catch (errorCarga) {
+      setError(mensajeDeError(errorCarga));
+    } finally {
+      setCargando(false);
+    }
+  };
+
+  useEffect(() => { cargar(); }, []);
 
   function iniciarEdicion(categoria) {
     setEditando(categoria.id);
@@ -14,29 +30,34 @@ export default function CategoriasAdminPage() {
     setMensaje("");
   }
 
-  function guardarEdicion(event) {
+  async function guardarEdicion(event) {
     event.preventDefault();
-    if (!actualizarCategoriaAdmin(editando, nombre)) {
-      setMensaje("No se pudo guardar: revisa el nombre y que no exista en ese gremio.");
-      return;
+    const categoria = categorias.find((item) => item.id === editando);
+    try {
+      await actualizarCategoria(editando, { gremio: categoria.gremio, titulo: nombre.trim() });
+      await cargar();
+      setEditando(null);
+      setMensaje("Categoría actualizada.");
+      setError("");
+    } catch (errorGuardar) {
+      setError(mensajeDeError(errorGuardar));
     }
-    setCategorias(obtenerCategoriasAdmin());
-    setEditando(null);
-    setMensaje("Categoría actualizada.");
   }
 
-  function eliminar(categoria) {
+  async function eliminar(categoria) {
     if (categoria.productos > 0) {
       setMensaje("No se puede eliminar una categoría que todavía tiene productos.");
       return;
     }
     if (!window.confirm(`¿Eliminar la categoría "${categoria.titulo}"?`)) return;
-    if (!eliminarCategoriaAdmin(categoria.id)) {
-      setMensaje("No se pudo eliminar la categoría.");
-      return;
+    try {
+      await eliminarCategoria(categoria.id);
+      await cargar();
+      setMensaje("Categoría eliminada.");
+      setError("");
+    } catch (errorEliminar) {
+      setError(mensajeDeError(errorEliminar));
     }
-    setCategorias(obtenerCategoriasAdmin());
-    setMensaje("Categoría eliminada.");
   }
 
   return (
@@ -50,6 +71,8 @@ export default function CategoriasAdminPage() {
         <Link className="admin-button admin-button-primary" to="/admin/nueva-categoria">Nueva categoría</Link>
       </div>
       {mensaje && <p className="admin-form-success" role="status">{mensaje}</p>}
+      {error && <p className="admin-form-error" role="alert">{error}</p>}
+      {cargando && <p className="admin-muted" role="status">Cargando categorías...</p>}
       <div className="admin-table-wrap">
         <table className="admin-table">
           <thead><tr><th>Gremio</th><th>Categoría</th><th>Productos</th><th>Acciones</th></tr></thead>

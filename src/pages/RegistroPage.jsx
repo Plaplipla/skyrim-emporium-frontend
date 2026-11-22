@@ -81,7 +81,7 @@ export default function RegistroPage() {
     };
 
     try {
-      await api.post("/auth/register", usuario);
+      await api.post("/usuarios/registro", usuario);
       navigate("/login?registro=ok", { replace: true });
     } catch (error) {
       setError(mensajeDeError(error));

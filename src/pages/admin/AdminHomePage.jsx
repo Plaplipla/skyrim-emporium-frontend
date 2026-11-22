@@ -1,18 +1,24 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { obtenerTodosLosProductos } from "../../data/inventario.js";
-import { usuarios } from "../../data/datos-usuarios.js";
-import { leerOrdenes } from "./ordenes.js";
+import { obtenerResumenAdmin } from "../../servicios/ordenes";
+import { mensajeDeError } from "../../servicios/errores";
 
 export default function AdminHomePage() {
-  const productos = obtenerTodosLosProductos();
-  const ordenes = leerOrdenes();
-  const ordenesReales = ordenes.filter((orden) => !orden.demostracion);
-  const ingresos = ordenesReales.reduce((total, orden) => total + Number(orden.total || 0), 0);
+  const [resumen, setResumen] = useState(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let ignorar = false;
+    obtenerResumenAdmin()
+      .then((datos) => { if (!ignorar) setResumen(datos); })
+      .catch((errorCarga) => { if (!ignorar) setError(mensajeDeError(errorCarga)); });
+    return () => { ignorar = true; };
+  }, []);
 
   const tarjetas = [
-    { titulo: "Órdenes / boletas", valor: `${ingresos.toLocaleString("es-CL")} Oro`, detalle: `${ordenesReales.length} órdenes registradas`, ruta: "/admin/ordenes" },
-    { titulo: "Productos", valor: productos.length, detalle: "Revisar inventario", ruta: "/admin/productos" },
-    { titulo: "Usuarios", valor: usuarios.length, detalle: "Administrar cuentas", ruta: "/admin/usuarios" },
+    { titulo: "Órdenes / boletas", valor: resumen ? `${Number(resumen.ingresos).toLocaleString("es-CL")} Oro` : "—", detalle: `${resumen?.ordenes ?? "—"} órdenes registradas`, ruta: "/admin/ordenes" },
+    { titulo: "Productos", valor: resumen?.productos ?? "—", detalle: "Revisar inventario", ruta: "/admin/productos" },
+    { titulo: "Usuarios", valor: resumen?.usuarios ?? "—", detalle: "Administrar cuentas", ruta: "/admin/usuarios" },
   ];
 
   return (
@@ -20,6 +26,8 @@ export default function AdminHomePage() {
       <p className="admin-eyebrow">Panel</p>
       <h1 className="admin-page-title">Inicio administrador</h1>
       <p className="admin-muted">Gestiona el inventario, las cuentas y las órdenes de la tienda.</p>
+      {error && <p className="admin-form-error" role="alert">{error}</p>}
+      {!resumen && !error && <p className="admin-muted" role="status">Cargando resumen...</p>}
       <div className="admin-card-grid">
         {tarjetas.map((tarjeta) => (
           <Link className="admin-stat-card" key={tarjeta.titulo} to={tarjeta.ruta}>
