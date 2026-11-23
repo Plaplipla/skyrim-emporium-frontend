@@ -24,8 +24,14 @@ describe('Utilidades (imagenes y ofertas)', () => {
 
   // 10. Prueba de tu función de ofertas
   it('debe aplicar el 20% de descuento a un producto en oferta', () => {
-    const producto = { id: 'armadura-acero', price: 200 };
+    const producto = { id: 'armadura-acero', price: 200, discountPercent: 20 };
     expect(obtenerPrecioConDescuento(producto)).toBe(160); // 200 - 20% = 160
     expect(esOferta(producto)).toBe(true);
+  });
+
+  it('no aplica descuento sin el porcentaje informado por la API', () => {
+    const producto = { id: 'armadura-acero', price: 200, discountPercent: 0 };
+    expect(obtenerPrecioConDescuento(producto)).toBe(200);
+    expect(esOferta(producto)).toBe(false);
   });
 });

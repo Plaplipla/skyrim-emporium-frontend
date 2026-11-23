@@ -11,7 +11,7 @@ Realizado por:
 
 Skyrim Emporium es una tienda ficticia inspirada en el universo de The Elder Scrolls V: Skyrim. La aplicación simula una experiencia de compra con catálogo de productos, carrito, autenticación por roles, flujo de checkout y un panel administrativo para gestionar usuarios, productos, órdenes y reportes.
 
-La lógica de negocio está simulada en front-end con almacenamiento local del navegador para emular persistencia, autenticación y administración de datos sin necesitar backend ni base de datos.
+El catálogo, la autenticación, los pedidos y la administración se integran con el backend Spring Boot. El carrito se conserva en `localStorage`; los precios, descuentos, permisos y stock se validan en el servidor.
 
 ## Funcionalidades principales
 
@@ -39,7 +39,7 @@ La lógica de negocio está simulada en front-end con almacenamiento local del n
 - Vendedor: `vendedor@duoc.cl` / `123456`
 - Cliente: `ejemplo@gmail.com` / `123456`
 
-> Importante: estas credenciales son solo para la demostración del proyecto. El acceso se conserva en el navegador y no debe usarse en producción.
+> Importante: estas credenciales son solo para la demostración. El access token vive en memoria y la sesión se restaura con una cookie `HttpOnly`.
 
 ## Requisitos
 
@@ -59,6 +59,8 @@ npm run dev
 ```
 
 Luego abre la URL indicada por Vite en tu navegador.
+
+El backend debe estar iniciado en `http://localhost:8081`. Abre el frontend mediante `localhost` para coincidir con la configuración CORS.
 
 ## Scripts disponibles
 
@@ -200,8 +202,8 @@ El frontend incluye una instancia central de Axios y servicios por dominio:
 Configuración Vite:
 
 ```text
-.env.development -> http://localhost:8080/api
-.env.production  -> /api
+.env.development -> http://localhost:8081/api/v1
+.env.production  -> /api/v1
 .env.example     -> plantilla de configuración
 ```
 
@@ -209,14 +211,16 @@ Configuración Vite:
 
 | Operación | Endpoint esperado |
 |---|---|
-| Inicio de sesión | `POST /api/auth/login` |
-| Registro | `POST /api/auth/register` |
-| Listar/filtrar productos | `GET /api/productos` |
-| Obtener producto | `GET /api/productos/{id}` |
-| Crear producto | `POST /api/productos` |
-| Actualizar producto | `PUT /api/productos/{id}` |
-| Eliminar producto | `DELETE /api/productos/{id}` |
-| Crear pedido | `POST /api/pedidos` |
+| Inicio de sesión | `POST /api/v1/auth/login` |
+| Registro | `POST /api/v1/usuarios/registro` |
+| Listar/filtrar productos | `GET /api/v1/productos` |
+| Obtener producto | `GET /api/v1/productos/{id}` |
+| Crear producto | `POST /api/v1/productos` |
+| Actualizar producto | `PUT /api/v1/productos/{id}` |
+| Eliminar producto | `DELETE /api/v1/productos/{id}` |
+| Crear pedido | `POST /api/v1/pedidos` |
+
+El catálogo incluye `discountPercent`. El frontend usa ese porcentaje para mostrar el precio tachado y el precio final, pero el servidor vuelve a calcularlo al crear la boleta y no confía en precios enviados por el navegador.
 
 El login debe devolver un `token` JWT y un objeto `usuario` con nombre, apellidos, correo y tipo/rol. Los pedidos deben enviarse con `lineas`, `productoId` y `cantidad`; el precio y el total deben calcularse en el backend.
 

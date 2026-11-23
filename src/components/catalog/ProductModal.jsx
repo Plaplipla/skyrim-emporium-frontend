@@ -39,7 +39,7 @@ export default function ProductModal({ producto, config, onClose }) {
             <button 
               className="btn btn-warning fw-bold w-100 py-2" 
               disabled={stock <= 0}
-              onClick={() => add(producto)}
+              onClick={() => add({ ...producto, price: precioFinal })}
             >
               {stock > 0 ? "Añadir al carrito" : "Sin stock"}
             </button>

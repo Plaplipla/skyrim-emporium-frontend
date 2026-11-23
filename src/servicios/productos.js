@@ -12,6 +12,7 @@ export function normalizarProducto(producto) {
     descripcion: producto.descripcion ?? producto.description ?? "",
     price: Number(producto.price ?? producto.precio ?? 0),
     precio: Number(producto.precio ?? producto.price ?? 0),
+    discountPercent: Number(producto.discountPercent ?? producto.descuentoPorcentaje ?? 0),
     stock: Number(producto.stock ?? 0),
     stockCritico: Number(producto.stockCritico ?? producto.stock_critico ?? 0),
     gremio: producto.gremio ?? producto.guild ?? "",
