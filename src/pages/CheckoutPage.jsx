@@ -10,6 +10,10 @@ import { mensajeDeError } from "../servicios/errores";
 const CORREO_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const formatoOro = (n) => Number(n).toLocaleString("es-CL");
 
+export function simularPago() {
+  return Math.random() >= 0.5;
+}
+
 // Revisa los datos y devuelve un objeto solo con los campos que tienen error
 function validar(datos) {
   const errores = {};
@@ -67,6 +71,26 @@ export default function CheckoutPage() {
 
     setProcesando(true);
     try {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+
+      if (!simularPago()) {
+        const pedidoRechazado = {
+          numero: Date.now().toString().slice(-8),
+          cliente: datos,
+          items: cart.map((item) => ({
+            id: item.id,
+            name: item.name,
+            qty: item.qty,
+            price: item.price,
+            image: item.image,
+          })),
+          total: total(),
+        };
+        sessionStorage.setItem("skyrim_pedido", JSON.stringify(pedidoRechazado));
+        navigate("/pago-error");
+        return;
+      }
+
       const confirmado = await enviarPedido(cart, datos);
       const imagenesPorId = new Map(cart.map((item) => [String(item.id), item.image]));
       const pedido = {

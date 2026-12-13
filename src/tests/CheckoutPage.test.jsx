@@ -1,6 +1,7 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import CheckoutPage from '../pages/CheckoutPage';
+import { simularPago } from '../pages/CheckoutPage';
 import { CartProvider } from '../context/CartContext';
 import { AuthProvider } from '../context/AuthContext';
 
@@ -41,5 +42,17 @@ describe('CheckoutPage', () => {
     const inputNombre = screen.getByLabelText(/Nombre/i);
     fireEvent.change(inputNombre, { target: { value: 'Valeria' } });
     expect(inputNombre.value).toBe('Valeria');
+  });
+
+  it('debe decidir el pago con una simulacion 50/50', () => {
+    const random = vi.spyOn(Math, 'random');
+
+    random.mockReturnValueOnce(0.49);
+    expect(simularPago()).toBe(false);
+
+    random.mockReturnValueOnce(0.5);
+    expect(simularPago()).toBe(true);
+
+    random.mockRestore();
   });
 });

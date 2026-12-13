@@ -24,7 +24,9 @@ export default function PagoErrorPage() {
       <section className="panel-compra">
         <div className="pago-estado">
           <span className="pago-icono pago-icono-error" aria-hidden="true">✕</span>
-          <h1 className="pago-titulo">No se pudo realizar el pago. Pedido #{numero}</h1>
+          <h1 className="pago-titulo">
+            No se pudo realizar el pago.{numero ? ` Pedido #${numero}` : ""}
+          </h1>
         </div>
 
         <p className="pago-aviso" role="alert">
