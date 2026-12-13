@@ -65,6 +65,24 @@ export default function BlogsPage() {
               </Link>
             </div>
           </article>
+          <article className="card">
+            <video
+                src="/assets/video/videoplayback.mp4"
+                controls
+                preload="metadata"
+                style={{ width: "100%" }}
+            />
+            <div className="card-body">
+              <div className="card-tags">
+                <span className="tipo">Video</span>
+                <span className="card-meta">1 min</span>
+              </div>
+              <h2>Sentinel ya es oficial</h2>
+              <p>Después de ocho años de espera, Bethesda confirmó el 3 de noviembre de 2026 que el próximo Elder Scrolls se llama The Elder Scrolls VI: Sentinel. El nombre se reveló al final de su video por los 40 años de Bethesda Game Studios, con un teaser breve y misterioso.</p>
+              <p>Por ahora no hay fecha de lanzamiento ni plataformas confirmadas, pero el nombre y las pistas del teaser apuntan a Hammerfell como escenario, una provincia que los fans conocen de Redguard y de The Elder Scrolls Online.</p>
+              <p>Este video repasa el anuncio y cómo lo vivió la comunidad de Skyrim, que lleva años esperando noticias y por fin tiene algo concreto a lo que aferrarse.</p>
+            </div>
+          </article>
 
         </div>
       </section>
